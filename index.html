@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daily One-Line Study Quote — Compact</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text: #ffffff;
+            --muted: rgba(255, 255, 255, 0.75);
+            --accent: #f6c86b
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: transparent
+        }
+
+        /* Container sized for under-week widget */
+        .widget {
+            width: 340px;
+            max-width: 92vw;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.26);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: Inter, system-ui, Segoe UI, Roboto, Arial
+        }
+
+        /* Visible dot */
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+            flex: 0 0 auto
+        }
+
+        /* Quote text: allow wrapping, clamp to 2 lines for neatness */
+        .quote-line {
+            flex: 1;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.25;
+            font-weight: 600;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-break: break-word;
+            margin-right: 6px
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .btn {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.03)
+        }
+
+        /* small note below widget when embedded as block */
+        .small-note {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+            text-align: left
+        }
+
+        @media (max-width:360px) {
+            .widget {
+                width: 94vw;
+                padding: 8px
+            }
+
+            .quote-line {
+                font-size: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div style="display:inline-block">
+        <div class="widget" role="region" aria-label="Daily study quote">
+            <div class="dot" aria-hidden></div>
+            <div class="quote-line" id="quoteLine">Loading inspiration — give it a moment if it looks long.</div>
+            <div class="controls">
+                <button class="btn" id="prev" title="Previous">◀</button>
+                <button class="btn" id="next" title="Next">▶</button>
+            </div>
+        </div>
+        <div class="small-note">Tip: use ← → or buttons to browse. Quote updates daily.</div>
+    </div>
+
+    <script>
+        // Keep same quote set generation logic as previous but shorter in code here for brevity.
+        const curated = [
+            "Don't wait. The time will never be just right.",
+            "Focus on being productive instead of being busy.",
+            "You don't have to be the best — just get better than yesterday.",
+            "Small daily improvements lead to big results.",
+            "The only way to finish is to start.",
+            "You will never find time for anything. Make time.",
+            "Success is the sum of small efforts repeated.",
+            "Do the hard things now and the easy things follow.",
+            "Discipline chooses between now and what you want most.",
+            "It always seems impossible until it's done.",
+            "Learn to love the process more than the result.",
+            "Action is the foundational key to all success.",
+            "Don't watch the clock; do what it does — keep going.",
+            "Your future is created by what you do today.",
+            "Focus beats talent when talent doesn't focus.",
+            "Break big tasks into small wins and start.",
+            "Clarity comes from engagement, not thought.",
+            "Progress, not perfection.",
+            "One step forward is still forward.",
+            "Remove distractions; protect your hours.",
+            "Study consistently; results compound over time.",
+            "Make it a habit — show up every day.",
+            "Short focused sessions trump long distracted ones.",
+            "Plan the work, then work the plan.",
+            "Start before you feel ready.",
+            "A good plan executed now is better than a perfect plan later.",
+            "Use deadlines as your friend, not your enemy.",
+            "Where focus goes, energy flows.",
+            "Simplicity beats complexity when tired.",
+            "Be patient with progress; persistent with practice.",
+            "Learn, apply, repeat.",
+            "Study smart: ask why, not just what.",
+            "Consistency compounds more than intensity.",
+            "Your discipline today builds your freedom tomorrow.",
+            "Respect small habits; they shape identity.",
+            "Protect your mornings — win the day.",
+            "Progress is built from daily tiny wins.",
+            "Turn procrastination into action with five minutes.",
+            "Peak performance is earned one session at a time.",
+            "Replace 'I'll do it later' with 'I'll do it now.'",
+            "When motivation wanes, rely on routine.",
+            "Don't let perfect be the enemy of good.",
+            "Short study sprints with breaks beat marathon sessions.",
+            "Master the basics before fancy techniques.",
+            "Task focus > multitasking.",
+            "Make one thing excellent today.",
+            "Consistency is the secret sauce.",
+            "Show up today; tomorrow will follow.",
+            "Win the micro-goal, win the day."
+        ];
+
+        function generateMany(seedList, target) {
+            const verbs = ["start", "focus", "build", "master", "finish", "practice", "repeat", "plan", "execute", "simplify", "learn", "apply", "review", "commit", "show up"];
+            const connectors = ["daily", "today", "every day", "this week", "consistently", "one step at a time", "with discipline", "with focus", "with intention"];
+            const templates = [
+                "{verb} {connector}",
+                "{verb} a little {connector}",
+                "{verb} now — {connector}",
+                "{verb} consistently, see results {connector}",
+                "{verb} and repeat",
+                "{verb} — one session at a time",
+                "{verb} today for a better tomorrow",
+                "{verb} for five minutes — then continue"
+            ];
+            const out = [...seedList];
+            let i = 0;
+            while (out.length < target) {
+                const t = templates[i % templates.length];
+                const v = verbs[(i * 7) % verbs.length];
+                const c = connectors[(i * 13) % connectors.length];
+                const s = t.replace('{verb}', v).replace('{connector}', c);
+                const cap = s.charAt(0).toUpperCase() + s.slice(1);
+                if (!out.includes(cap)) out.push(cap);
+                i++;
+                if (i > 10000) break;
+            }
+            return out;
+        }
+
+        const QUOTE_COUNT = 520;
+        const allQuotes = generateMany(curated, QUOTE_COUNT);
+
+        function dailyIndex() {
+            const now = new Date();
+            const day = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / (1000 * 60 * 60 * 24));
+            return day % allQuotes.length;
+        }
+
+        const LS_DATE = 'dailyQuoteDate_small_v2';
+        const LS_INDEX = 'dailyQuoteIndex_small_v2';
+        let current = dailyIndex();
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (localStorage.getItem(LS_DATE) === todayStr) {
+            const si = parseInt(localStorage.getItem(LS_INDEX));
+            if (!isNaN(si)) current = si % allQuotes.length;
+        }
+
+        function show(idx) {
+            const txt = allQuotes[(idx + allQuotes.length) % allQuotes.length];
+            document.getElementById('quoteLine').textContent = txt;
+            localStorage.setItem(LS_DATE, new Date().toISOString().split('T')[0]);
+            localStorage.setItem(LS_INDEX, idx);
+            current = idx;
+        }
+
+        // controls
+        document.getElementById('next').addEventListener('click', () => show((current + 1) % allQuotes.length));
+        document.getElementById('prev').addEventListener('click', () => show((current - 1 + allQuotes.length) % allQuotes.length));
+
+        // keyboard navigation
+        document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show((current + 1) % allQuotes.length); if (e.key === 'ArrowLeft') show((current - 1 + allQuotes.length) % allQuotes.length); });
+
+        show(current);
+
+    </script>
+</body>
+
+</html>
